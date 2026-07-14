@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Klinik Sehat</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="/" class="brand">Klinik Sehat</a>
+      <div class="nav-links">
+        <a href="/">Dashboard</a>
+        <a href="/patients">Pasien</a>
+        <a href="/appointments/create" class="active">Janji Temu</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Buat Janji Temu Baru</h1>
+      <a href="/" class="btn btn-secondary">Kembali</a>
+    </div>
+
+    <% if (errors.length > 0) { %>
+      <div class="alert alert-danger">
+        <ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul>
+      </div>
+    <% } %>
+
+    <form action="/appointments" method="POST" class="form">
+      <div class="form-row">
+        <div class="form-group autocomplete-group">
+          <label for="patient_text">Pasien <span class="required">*</span></label>
+          <input type="text" id="patient_text" name="patient_text" autocomplete="off"
+                 value="<%= appointment.patient_text || '' %>"
+                 placeholder="Ketik NIK atau Nama Pasien (otomatis dibuat jika baru)" required>
+          <div id="patient-suggestions" class="autocomplete-list"></div>
+        </div>
+        <div class="form-group">
+          <label for="doctor_id">Dokter <span class="required">*</span></label>
+          <select id="doctor_id" name="doctor_id" required>
+            <option value="">-- Pilih Dokter --</option>
+            <% doctors.forEach(d => { %>
+              <option value="<%= d.id %>" <%= String(appointment.doctor_id) === String(d.id) ? 'selected' : '' %>>
+                <%= d.name %> — <%= d.specialization %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="appointment_date">Tanggal Janji <span class="required">*</span></label>
+          <input type="date" id="appointment_date" name="appointment_date"
+                 value="<%= appointment.appointment_date || '' %>" required>
+        </div>
+        <div class="form-group">
+          <label for="appointment_time">Jam</label>
+          <input type="time" id="appointment_time" name="appointment_time"
+                 value="<%= appointment.appointment_time || '' %>">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="complaint">Keluhan</label>
+        <textarea id="complaint" name="complaint" rows="3"><%= appointment.complaint || '' %></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Simpan Janji Temu</button>
+        <a href="/" class="btn btn-secondary">Batal</a>
+      </div>
+    </form>
+  </main>
+
+<script>
+const input = document.getElementById('patient_text');
+const suggestions = document.getElementById('patient-suggestions');
+let timer = null;
+
+input.addEventListener('input', function() {
+  clearTimeout(timer);
+  const q = this.value.trim();
+  if (q.length < 1) { suggestions.innerHTML = ''; return; }
+
+  timer = setTimeout(async () => {
+    try {
+      const res = await fetch('/api/patients?q=' + encodeURIComponent(q));
+      const data = await res.json();
+      if (data.length === 0) {
+        suggestions.innerHTML = '<div class="autocomplete-item create">+ Buat pasien baru: "<strong>' + q + '</strong>"</div>';
+        return;
+      }
+      suggestions.innerHTML = data.map(p =>
+        '<div class="autocomplete-item" data-id="' + p.id + '" data-name="' + p.name + '">' +
+          '<strong>' + p.name + '</strong>' +
+          (p.nik ? ' <span class="text-muted">(' + p.nik + ')</span>' : '') +
+        '</div>'
+      ).join('');
+    } catch (e) { suggestions.innerHTML = ''; }
+  }, 200);
+});
+
+suggestions.addEventListener('click', function(e) {
+  const item = e.target.closest('.autocomplete-item');
+  if (!item) return;
+  input.value = item.dataset.name || item.textContent.trim();
+  suggestions.innerHTML = '';
+});
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.autocomplete-group')) {
+    suggestions.innerHTML = '';
+  }
+});
+</script>
+</body>
+</html>

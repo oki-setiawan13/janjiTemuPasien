@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Klinik Sehat</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="/" class="brand">Klinik Sehat</a>
+      <div class="nav-links">
+        <a href="/">Dashboard</a>
+        <a href="/patients" class="active">Pasien</a>
+        <a href="/appointments/create">Janji Temu</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Semua Pasien</h1>
+      <a href="/patients/create" class="btn btn-primary">+ Daftarkan Pasien Baru</a>
+    </div>
+
+    <% if (patients.length === 0) { %>
+      <div class="empty-state">
+        <p>Belum ada pasien terdaftar.</p>
+        <a href="/patients/create" class="btn btn-primary">Daftarkan Pasien Pertama</a>
+      </div>
+    <% } else { %>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>NIK</th>
+              <th>Nama</th>
+              <th>Jenis Kelamin</th>
+              <th>No. Telepon</th>
+              <th>Tanggal Daftar</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% patients.forEach(p => { %>
+              <tr>
+                <td><%= p.nik %></td>
+                <td><%= p.name %></td>
+                <td><%= p.gender || '-' %></td>
+                <td><%= p.phone || '-' %></td>
+                <td><%= p.created_at %></td>
+                <td>
+                  <a href="/patients/<%= p.id %>" class="btn btn-sm btn-primary">Detail</a>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </main>
+</body>
+</html>

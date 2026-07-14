@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Klinik Sehat</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="/" class="brand">Klinik Sehat</a>
+      <div class="nav-links">
+        <a href="/">Dashboard</a>
+        <a href="/patients" class="active">Pasien</a>
+        <a href="/appointments/create">Janji Temu</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Detail Pasien</h1>
+      <a href="/" class="btn btn-secondary">Kembali ke Dashboard</a>
+    </div>
+
+    <div class="detail-card">
+      <h2><%= patient.name %></h2>
+      <div class="detail-grid">
+        <div><strong>NIK:</strong> <%= patient.nik %></div>
+        <div><strong>Jenis Kelamin:</strong> <%= patient.gender || '-' %></div>
+        <div><strong>Tanggal Lahir:</strong> <%= patient.birth_date || '-' %></div>
+        <div><strong>No. Telepon:</strong> <%= patient.phone || '-' %></div>
+        <div><strong>Alamat:</strong> <%= patient.address || '-' %></div>
+        <div><strong>Terdaftar:</strong> <%= patient.created_at %></div>
+      </div>
+    </div>
+
+    <div class="page-header" style="margin-top: 2rem;">
+      <h2>Riwayat Janji Temu</h2>
+    </div>
+
+    <% if (appointments.length === 0) { %>
+      <div class="empty-state">
+        <p>Pasien ini belum memiliki riwayat janji temu.</p>
+        <a href="/appointments/create" class="btn btn-primary">Buat Janji Temu</a>
+      </div>
+    <% } else { %>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Jam</th>
+              <th>Dokter</th>
+              <th>Spesialisasi</th>
+              <th>Keluhan</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% appointments.forEach(a => { %>
+              <tr>
+                <td><%= a.appointment_date %></td>
+                <td><%= a.appointment_time || '-' %></td>
+                <td><%= a.doctor_name %></td>
+                <td><%= a.specialization %></td>
+                <td><%= a.complaint || '-' %></td>
+                <td><span class="badge badge-<%= a.status %>"><%= a.status %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </main>
+</body>
+</html>

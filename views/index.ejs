@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Klinik Sehat</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="/" class="brand">Klinik Sehat</a>
+      <div class="nav-links">
+        <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">Dashboard</a>
+        <a href="/patients" class="<%= currentPath.startsWith('/patients') ? 'active' : '' %>">Pasien</a>
+        <a href="/appointments/create" class="<%= currentPath.startsWith('/appointments') ? 'active' : '' %>">Janji Temu</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Dashboard</h1>
+      <p class="subtitle">Janji Temu Hari Ini — <%= today %></p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card total">
+        <span class="stat-number"><%= stats.total %></span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat-card pending">
+        <span class="stat-number"><%= stats.pending %></span>
+        <span class="stat-label">Pending</span>
+      </div>
+      <div class="stat-card completed">
+        <span class="stat-number"><%= stats.completed %></span>
+        <span class="stat-label">Selesai</span>
+      </div>
+      <div class="stat-card cancelled">
+        <span class="stat-number"><%= stats.cancelled %></span>
+        <span class="stat-label">Batal</span>
+      </div>
+    </div>
+
+    <% if (appointments.length === 0) { %>
+      <div class="empty-state">
+        <p>Tidak ada janji temu untuk hari ini.</p>
+        <a href="/appointments/create" class="btn btn-primary">Buat Janji Temu</a>
+      </div>
+    <% } else { %>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Jam</th>
+              <th>Pasien</th>
+              <th>NIK</th>
+              <th>Dokter</th>
+              <th>Spesialisasi</th>
+              <th>Keluhan</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% appointments.forEach(a => { %>
+              <tr>
+                <td><%= a.appointment_time || '-' %></td>
+                <td><a href="/patients/<%= a.patient_id %>"><%= a.patient_name %></a></td>
+                <td><%= a.nik %></td>
+                <td><%= a.doctor_name %></td>
+                <td><%= a.specialization %></td>
+                <td><%= a.complaint || '-' %></td>
+                <td>
+                  <span class="badge badge-<%= a.status %>"><%= a.status %></span>
+                </td>
+                <td class="action-cell">
+                  <a href="/appointments/<%= a.id %>/edit" class="btn btn-sm btn-warning">Edit</a>
+                  <form action="/appointments/<%= a.id %>/status?_method=PATCH" method="POST" class="inline-form">
+                    <input type="hidden" name="status" value="completed">
+                    <button type="submit" class="btn btn-sm btn-success" <%= a.status === 'completed' || a.status === 'cancelled' ? 'disabled' : '' %>>Selesai</button>
+                  </form>
+                  <form action="/appointments/<%= a.id %>?_method=DELETE" method="POST" class="inline-form" onsubmit="return confirm('Hapus janji temu ini?')">
+                    <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </main>
+</body>
+</html>
